@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mock Razorpay API Demo</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #333;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 800px;
+      width: 100%;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+      padding: 30px;
+      margin-bottom: 20px;
+    }
+    h1 {
+      text-align: center;
+      color: #4a90e2;
+      margin-bottom: 10px;
+    }
+    p {
+      text-align: center;
+      color: #666;
+      margin-bottom: 30px;
+    }
+    .section {
+      margin-bottom: 30px;
+      padding: 20px;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      background: #f9f9f9;
+    }
+    h2 {
+      color: #4a90e2;
+      margin-bottom: 15px;
+      font-size: 1.5em;
+    }
+    button {
+      background: #4a90e2;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 1em;
+      margin: 5px;
+      transition: background 0.3s, transform 0.2s;
+    }
+    button:hover {
+      background: #357abd;
+      transform: translateY(-2px);
+    }
+    input {
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      width: 200px;
+      margin: 5px;
+    }
+    #action-result, #webhook-logs, #auth-status {
+      background: #f0f0f0;
+      padding: 15px;
+      border-radius: 5px;
+      margin-top: 15px;
+      white-space: pre-wrap;
+      font-family: monospace;
+      max-height: 200px;
+      overflow-y: auto;
+      animation: fadeIn 0.5s;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .actions button {
+      flex: 1;
+      min-width: 150px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Mock Razorpay API Demo</h1>
+    <p>This simulates Razorpay without real integration. All data is fake and for demonstration purposes.</p>
+    
+    <div class="section">
+      <h2>🔐 Authenticate</h2>
+      <button onclick="authenticate()">Simulate Authenticate</button>
+      <div id="auth-status"></div>
+    </div>
+    
+    <div class="section">
+      <h2>⚡ Actions</h2>
+      <div class="actions">
+        <button onclick="createOrder()">Create Order</button>
+        <button onclick="fetchPayment()">Fetch Payment</button>
+        <input type="text" id="payment_id" placeholder="Mock Payment ID (e.g., pay_123)" value="pay_123">
+        <button onclick="capturePayment()">Capture Payment</button>
+      </div>
+      <div id="action-result"></div>
+    </div>
+    
+    <div class="section">
+      <h2>🔔 Triggers (Webhooks)</h2>
+      <p>Webhook logs (events triggered by actions like capture):</p>
+      <button onclick="loadWebhookLogs()">Refresh Logs</button>
+      <div id="webhook-logs"></div>
+    </div>
+  </div>
+  
+  <script>
+    async function authenticate() {
+      const response = await fetch('/authenticate', { method: 'POST' });
+      const result = await response.json();
+      document.getElementById('auth-status').innerText = result.message || result.error;
+    }
+    
+    async function createOrder() {
+      const response = await fetch('/create-order', { method: 'POST' });
+      const result = await response.json();
+      document.getElementById('action-result').innerText = JSON.stringify(result, null, 2);
+    }
+    
+    async function fetchPayment() {
+      const paymentId = document.getElementById('payment_id').value;
+      const response = await fetch(`/fetch-payment/${paymentId}`);
+      const result = await response.json();
+      document.getElementById('action-result').innerText = JSON.stringify(result, null, 2);
+    }
+    
+    async function capturePayment() {
+      const paymentId = document.getElementById('payment_id').value;
+      const response = await fetch(`/capture-payment/${paymentId}`, { method: 'POST' });
+      const result = await response.json();
+      document.getElementById('action-result').innerText = JSON.stringify(result, null, 2);
+      loadWebhookLogs(); // Auto-refresh logs after capture
+    }
+    
+    async function loadWebhookLogs() {
+      const response = await fetch('/webhook-logs');
+      const logs = await response.json();
+      document.getElementById('webhook-logs').innerText = JSON.stringify(logs, null, 2);
+    }
+  </script>
+</body>
+</html>
